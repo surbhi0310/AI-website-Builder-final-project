@@ -10,26 +10,36 @@ function Login({ open, closelogin, setopenlogin }) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const HandleGoogleauth = async () => {
-    try {
-      const result = await signInWithPopup(auth, provider);
+  try {
+    console.log("Starting Google login...");
 
-      const response = await axios.post(
-        "http://localhost:8000/auth/login",
-        {
-          name: result.user.displayName,
-          email: result.user.email,
-          avatar: result.user.photoURL,
-        },
-        { withCredentials: true },
-      );
-      setopenlogin(false);
+    const result = await signInWithPopup(auth, provider);
 
-      // Redux me store karo
-      dispatch(setUserData(response.data.sabdata));
-    } catch (error) {
-      console.log(`this is the error from Login ${error}`);
-    }
-  };
+    console.log("Firebase login successful:", result.user);
+
+    const response = await axios.post(
+      "http://localhost:8000/auth/login",
+      {
+        name: result.user.displayName,
+        email: result.user.email,
+        avatar: result.user.photoURL,
+      },
+      {
+        withCredentials: true,
+      }
+    );
+
+    console.log("Backend response:", response.data);
+
+// Store logged-in user in Redux
+dispatch(setUserData(response.data.sabdata));
+
+setopenlogin(false);
+
+  } catch (error) {
+    console.error("GOOGLE LOGIN ERROR:", error);
+  }
+};
   return (
     <AnimatePresence>
       {open && (
